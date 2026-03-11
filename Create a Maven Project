@@ -1,0 +1,88 @@
+package com.klef.fsad.exam;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.*;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+@SpringBootApplication
+public class FsadExamApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(FsadExamApplication.class, args);
+    }
+}
+
+/* ENTITY CLASS */
+
+@Entity
+class Delivery {
+
+    @Id
+    private int deliveryId;
+    private String name;
+    private String date;
+    private String status;
+    private String address;
+
+    public int getDeliveryId() { return deliveryId; }
+    public void setDeliveryId(int deliveryId) { this.deliveryId = deliveryId; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDate() { return date; }
+    public void setDate(String date) { this.date = date; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
+}
+
+/* REPOSITORY */
+
+interface DeliveryRepository extends JpaRepository<Delivery, Integer> {}
+
+/* SERVICE */
+
+@Service
+class DeliveryService {
+
+    @Autowired
+    DeliveryRepository repo;
+
+    public Delivery addDelivery(Delivery d) {
+        return repo.save(d);
+    }
+
+    public String deleteDelivery(int id) {
+        repo.deleteById(id);
+        return "Delivery Deleted Successfully";
+    }
+}
+
+/* CONTROLLER */
+
+@RestController
+@RequestMapping("/delivery")
+class DeliveryController {
+
+    @Autowired
+    DeliveryService service;
+
+    @PostMapping("/add")
+    public Delivery addDelivery(@RequestBody Delivery d) {
+        return service.addDelivery(d);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public String deleteDelivery(@PathVariable int id) {
+        return service.deleteDelivery(id);
+    }
+}
